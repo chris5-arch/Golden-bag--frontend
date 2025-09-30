@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Admin Panel</h1>
+  <div class="admin-box">
+    <label>Launch Date/Time: <input type="datetime-local" id="launch-input"></label><br><br>
+    <label>Contract Address: <input type="text" id="ca-input"></label><br><br>
+    <label>Buy Button Link: <input type="text" id="buy-input"></label><br><br>
+    <label>Telegram: <input type="text" id="tg-input"></label><br><br>
+    <label>Twitter: <input type="text" id="tw-input"></label><br><br>
+    <button onclick="saveSettings()">Save</button>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-app.js";
+    import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDiu7YFxgqa1zgPjVYfVPidHDE2kQBpUXM",
+      authDomain: "golden-bag-603e4.firebaseapp.com",
+      projectId: "golden-bag-603e4",
+      storageBucket: "golden-bag-603e4.firebasestorage.app",
+      messagingSenderId: "339793368421",
+      appId: "1:339793368421:web:959d67b4bf0a2644be3d8c",
+      measurementId: "G-XMBPMM7ZNW"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    async function saveSettings() {
+      await setDoc(doc(db, "settings", "main"), {
+        launch: document.getElementById("launch-input").value,
+        ca: document.getElementById("ca-input").value,
+        buy: document.getElementById("buy-input").value,
+        tg: document.getElementById("tg-input").value,
+        tw: document.getElementById("tw-input").value
+      });
+      alert("Saved! Reload main site to see changes.");
+    }
+
+    window.saveSettings = saveSettings;
+  </script>
+</body>
+</html>
+/firebasejs/9.23.0/firebase-firestore.js";
+
+    // --------- PASTE YOUR FIREBASE CONFIG HERE ----------
+    const firebaseConfig = {
+      apiKey: "REPLACE_ME",
+      authDomain: "REPLACE_ME",
+      projectId: "REPLACE_ME",
+      storageBucket: "REPLACE_ME",
+      messagingSenderId: "REPLACE_ME",
+      appId: "REPLACE_ME"
+    };
+    // ----------------------------------------------------
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const settingsRef = doc(db, "settings", "main");
+
+    function login() {
+      const pass = document.getElementById('admin-pass').value;
+      if (pass === 'password') {
+        document.getElementById('login-box').style.display = 'none';
+        document.getElementById('admin-panel').style.display = 'block';
+        loadSettings();
+      } else {
+        alert('Wrong password');
+      }
+    }
+
+    async function loadSettings() {
+      const snap = await getDoc(settingsRef);
+      if (!snap.exists()) {
+        // clear inputs
+        document.getElementById('launch-input').value = '';
+        document.getElementById('ca-input').value = '';
+        document.getElementById('buy-input').value = '';
+        document.getElementById('tg-input').value = '';
+        document.getElementById('tw-input').value = '';
+        return;
+      }
+      const data = snap.data();
+      // if stored values are "Coming Soon", keep inputs empty
+      document.getElementById('launch-input').value = data.launch && data.launch !== "Coming Soon" ? data.launch : '';
+      document.getElementById('ca-input').value = data.ca || '';
+      document.getElementById('buy-input').value = data.buy || '';
+      document.getElementById('tg-input').value = data.tg || '';
+      document.getElementById('tw-input').value = data.tw || '';
+      alert('Loaded current settings.');
+    }
+
+    async function saveSettings() {
+      // Get values (use string form for launch; Firestore will store string)
+      const launchVal = document.getElementById('launch-input').value || "Coming Soon";
+      const caVal = document.getElementById('ca-input').value || "Coming Soon";
+      const buyVal = document.getElementById('buy-input').value || "#";
+      const tgVal = document.getElementById('tg-input').value || "Coming Soon";
+      const twVal = document.getElementById('tw-input').value || "Coming Soon";
+
+      await setDoc(settingsRef, {
+        launch: launchVal,
+        ca: caVal,
+        buy: buyVal,
+        tg: tgVal,
+        tw: twVal
+      }, { merge: true });
+
+      alert('Saved to Firestore — changes will appear on the site shortly.');
+    }
+
+    // expose to global scope for inline buttons
+    window.login = login;
+    window.saveSettings = saveSettings;
+    window.loadSettings = loadSettings;
+  </script>
+</body>
+</html>
